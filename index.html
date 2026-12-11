@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050914" />
+  <title>Hatem | My World</title>
+  <style>
+    :root { --blue: #55baff; --blue-soft: rgba(74, 174, 255, .42); --bg: #030711; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: #eef7ff; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+    body { min-height: 100vh; overflow: hidden; }
+    #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .vignette { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 15%, rgba(0,0,0,.28) 100%); }
+    .welcome { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; background: rgba(2,7,18,.25); transition: opacity 1.15s ease, visibility 1.15s ease; }
+    .welcome.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .welcome h1 { margin: 0; padding: 0 18px; text-align: center; font-size: clamp(2rem, 6vw, 4.3rem); font-weight: 500; letter-spacing: .12em; color: #eaf7ff; text-shadow: 0 0 9px rgba(89,185,255,.72), 0 0 25px rgba(64,157,255,.48), 0 0 48px rgba(44,130,255,.24); animation: titleGlow 3.8s ease-in-out infinite; }
+    @keyframes titleGlow { 0%,100% { text-shadow: 0 0 8px rgba(89,185,255,.55), 0 0 23px rgba(64,157,255,.35); } 50% { text-shadow: 0 0 12px rgba(125,207,255,.9), 0 0 34px rgba(64,157,255,.62); } }
+    .enter { padding: 12px 39px; border: 1px solid rgba(111,195,255,.7); border-radius: 999px; background: rgba(10,34,62,.42); color: #e8f6ff; letter-spacing: .22em; font-size: .88rem; cursor: pointer; box-shadow: 0 0 14px rgba(63,164,255,.2), inset 0 0 12px rgba(63,164,255,.08); transition: .25s ease; }
+    .enter:hover { background: rgba(30,92,145,.42); box-shadow: 0 0 24px rgba(63,164,255,.42); transform: translateY(-2px); }
+    main { position: relative; z-index: 2; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 35px 20px 115px; opacity: 0; transform: translateY(10px); transition: opacity 1.25s ease, transform 1.25s ease; }
+    main.show { opacity: 1; transform: translateY(0); }
+    .profile { display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(100%, 620px); }
+    .avatar-ring { width: clamp(150px, 25vw, 215px); aspect-ratio: 1; border-radius: 50%; padding: 5px; border: 1px solid rgba(110,195,255,.78); box-shadow: 0 0 13px rgba(67,166,255,.35), 0 0 32px rgba(67,166,255,.18), inset 0 0 15px rgba(67,166,255,.14); background: rgba(65,157,255,.08); }
+    .avatar { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #1a3554, #081323 70%); }
+    .name { margin: 0; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 500; letter-spacing: .13em; color: #f2f9ff; text-shadow: 0 0 14px rgba(81,174,255,.34); }
+    .socials { display: flex; align-items: center; justify-content: center; gap: clamp(13px, 3vw, 23px); margin-top: 5px; flex-wrap: wrap; }
+    .social { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(12,24,42,.7); border: 1px solid rgba(150,190,225,.16); transition: transform .22s ease, box-shadow .22s ease, background .22s ease; }
+    .social:hover { transform: translateY(-5px); background: rgba(24,48,75,.88); box-shadow: 0 0 18px rgba(77,168,255,.22); }
+    .social svg { width: 22px; height: 22px; display: block; }
+    .instagram { color: #e668a8; } .tiktok { color: #f4f7fb; } .discord { color: #7289da; } .steam { color: #dce9f5; } .telegram { color: #2aabee; } .spotify { color: #1ed760; }
+    .music-bar { position: fixed; z-index: 4; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(760px, calc(100% - 28px)); min-height: 76px; display: grid; grid-template-columns: auto minmax(110px, 1fr) auto; align-items: center; gap: 15px; padding: 13px 18px; border: 1px solid rgba(113,181,235,.22); border-radius: 17px; background: rgba(5,13,26,.83); backdrop-filter: blur(16px); box-shadow: 0 8px 35px rgba(0,0,0,.3), 0 0 22px rgba(50,137,220,.09); }
+    .track-info { min-width: 0; }
+    .track-title { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f0f7ff; }
+    .track-artist { margin-top: 4px; font-size: .75rem; color: #8fa8c1; }
+    .play-btn { width: 42px; height: 42px; border: 1px solid rgba(110,190,255,.42); border-radius: 50%; color: #eaf7ff; background: rgba(38,111,174,.24); cursor: pointer; font-size: 1rem; box-shadow: 0 0 13px rgba(62,156,236,.15); }
+    .play-btn:hover { background: rgba(48,139,212,.38); }
+    .timeline { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    input[type="range"] { width: 100%; accent-color: #65baff; cursor: pointer; }
+    .times { display: flex; justify-content: space-between; color: #829bb4; font-size: .68rem; font-variant-numeric: tabular-nums; }
+    .volume-wrap { display: flex; align-items: center; gap: 7px; width: 105px; color: #a9c5df; }
+    .volume-wrap input { width: 72px; }
+    .music-note { font-size: .95rem; }
+    .hint { color: #7995b1; font-size: .78rem; text-align: center; }
+    @media (max-width: 540px) {
+      .music-bar { grid-template-columns: auto minmax(0,1fr); gap: 11px; padding: 12px; }
+      .volume-wrap { grid-column: 1 / -1; width: 100%; justify-content: flex-end; }
+      .volume-wrap input { width: 110px; }
+      main { padding-bottom: 145px; }
+      .social { width: 43px; height: 43px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <section class="welcome" id="welcome">
+    <h1>WELCOME TO MY WORLD</h1>
+    <button class="enter" id="enterBtn">ENTER</button>
+  </section>
+
+  <main id="mainContent">
+    <section class="profile" aria-label="Hatem profile">
+      <div class="avatar-ring">
+        <!-- بدّل profile.jpg بصورتك، وخلي الصورة بنفس مجلد index.html -->
+        <img class="avatar" src="profile.jpg" alt="Hatem profile photo" onerror="this.style.opacity='0.18'" />
+      </div>
+      <h2 class="name">Hatem</h2>
+      <nav class="socials" aria-label="Social links">
+        <!-- بدّل # بروابط حساباتك الحقيقية -->
+        <a class="social instagram" href="https://www.instagram.com/d21vd/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a class="social tiktok" href="https://www.tiktok.com/@d21vd" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.1 6.1 0 1 1-5.3-6.05v3.25a2.9 2.9 0 1 0 2.05 2.8V2.5h3.25c.2 2.05 1.65 3.7 4.2 4.05z"/></svg>
+        </a>
+        <a class="social discord" href="https://discord.com/users/1001967946245087393" target="_blank" rel="noopener" aria-label="Discord" title="Discord">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.7 5.3A18 18 0 0 0 15.3 4l-.55 1.12a16.5 16.5 0 0 0-5.5 0L8.7 4a18 18 0 0 0-4.4 1.3C1.5 9.4.75 13.4 1.1 17.35a18 18 0 0 0 5.4 2.7l1.16-1.9c-.63-.23-1.23-.53-1.8-.88l.44-.34a12.8 12.8 0 0 0 11.4 0l.44.34c-.57.35-1.17.65-1.8.88l1.16 1.9a18 18 0 0 0 5.4-2.7c.42-4.58-.72-8.55-3.2-12.05ZM8.6 14.9c-1.05 0-1.9-.96-1.9-2.14s.83-2.14 1.9-2.14 1.92.96 1.9 2.14c0 1.18-.84 2.14-1.9 2.14Zm6.8 0c-1.05 0-1.9-.96-1.9-2.14s.83-2.14 1.9-2.14 1.92.96 1.9 2.14c0 1.18-.84 2.14-1.9 2.14Z"/></svg>
+        </a>
+        <a class="social steam" href="https://steamcommunity.com/profiles/76561199858160601" target="_blank" rel="noopener" aria-label="Steam" title="Steam">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.94 8.9l5.36 2.22a3.1 3.1 0 0 1 1.77-.55l2.4-3.48a4.1 4.1 0 1 1 2.52 2.56l-3.45 2.42a3.1 3.1 0 0 1-6.14.77l-3.83-1.58A10 10 0 1 0 12 2Zm4.1 8.1a2.4 2.4 0 1 0-2.4-2.4 2.4 2.4 0 0 0 2.4 2.4ZM8.9 16.5a1.55 1.55 0 1 0-1.55-1.55A1.55 1.55 0 0 0 8.9 16.5Z"/></svg>
+        </a>
+        <a class="social telegram" href="https://t.me/D21VD" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 4.4 18.5 20c-.24 1.1-.88 1.38-1.78.86l-4.9-3.62-2.36 2.27c-.26.26-.48.48-.98.48l.35-4.98 9.06-8.18c.4-.35-.09-.55-.62-.2L6.07 13.7l-4.8-1.5c-1.04-.32-1.06-1.04.22-1.55L20.27 3.2c.87-.32 1.63.2 1.43 1.2Z"/></svg>
+        </a>
+        <a class="social spotify" href="https://open.spotify.com/user/31b6bv6tajntrycj4xybldews4nq" target="_blank" rel="noopener" aria-label="Spotify" title="Spotify">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.59 14.42a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.58-1.04 8.51-.59 11.66 1.34.35.21.46.67.25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.57-11.97-1.41a.94.94 0 1 1-.55-1.8c4.36-1.32 9.77-.68 13.49 1.61.44.27.58.85.32 1.29Zm.13-3.4c-3.87-2.3-10.26-2.51-13.96-1.39a1.13 1.13 0 1 1-.65-2.17c4.25-1.29 11.31-1.04 15.77 1.61a1.13 1.13 0 0 1-1.16 1.95Z"/></svg>
+        </a>
+      </nav>
+      <p class="hint">Welcome to my little corner of the universe.</p>
+    </section>
+  </main>
+
+  <section class="music-bar" aria-label="Music player">
+    <button class="play-btn" id="playBtn" aria-label="Play or pause">▶</button>
+    <div class="timeline">
+      <div class="track-info">
+        <div class="track-title">Let Down</div>
+        <div class="track-artist">Radiohead</div>
+      </div>
+      <input id="seek" type="range" min="0" max="100" value="0" aria-label="Seek music" />
+      <div class="times"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+    </div>
+    <label class="volume-wrap"><span class="music-note">♪</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Volume" /></label>
+  </section>
+
+  <!-- ضع ملف Radiohead - Let Down.mp3 بجانب index.html -->
+  <audio id="audio" src="let-down.mp3" preload="metadata" loop></audio>
+
+  <script>
+    // نجوم وشهب تتحرك بهدوء وبشكل عشوائي
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let w, h, stars = [], meteors = [];
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({length: Math.floor(w * h / 1800)}, () => ({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.25+.25,a:Math.random()*.65+.2,s:Math.random()*.008+.002,p:Math.random()*Math.PI*2}));
+    }
+    function addMeteor() {
+      if (meteors.length < 2 && Math.random() < 0.012) {
+        meteors.push({x:Math.random()*w*.9+w*.05,y:Math.random()*h*.45,vx:-(Math.random()*5+4),vy:Math.random()*2.5+2,len:Math.random()*90+65,life:1});
+      }
+    }
+    function draw() {
+      ctx.clearRect(0,0,w,h);
+      const t = performance.now() * .001;
+      for (const s of stars) {
+        const alpha = s.a * (.65 + .35*Math.sin(t*s.s*100+s.p));
+        ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle = `rgba(205,229,255,${alpha})`; ctx.fill();
+      }
+      addMeteor();
+      meteors = meteors.filter(m => m.life > 0 && m.x > -m.len && m.y < h + 50);
+      for (const m of meteors) {
+        const g = ctx.createLinearGradient(m.x,m.y,m.x-m.vx*m.len/8,m.y-m.vy*m.len/8);
+        g.addColorStop(0,'rgba(160,220,255,0)'); g.addColorStop(1,`rgba(175,225,255,${m.life*.75})`);
+        ctx.strokeStyle=g; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(m.x,m.y); ctx.lineTo(m.x-m.vx*m.len/8,m.y-m.vy*m.len/8); ctx.stroke();
+        m.x += m.vx; m.y += m.vy; m.life -= .009;
+      }
+      requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', resize); resize(); draw();
+
+    const audio = document.getElementById('audio');
+    const enterBtn = document.getElementById('enterBtn');
+    const welcome = document.getElementById('welcome');
+    const mainContent = document.getElementById('mainContent');
+    const playBtn = document.getElementById('playBtn');
+    const seek = document.getElementById('seek');
+    const volume = document.getElementById('volume');
+    const currentTime = document.getElementById('currentTime');
+    const duration = document.getElementById('duration');
+    const fmt = n => { if (!Number.isFinite(n)) return '0:00'; const m=Math.floor(n/60), s=Math.floor(n%60); return `${m}:${String(s).padStart(2,'0')}`; };
+    audio.volume = Number(volume.value);
+    function updatePlayButton() { playBtn.textContent = audio.paused ? '▶' : 'Ⅱ'; }
+    async function playMusic() { try { await audio.play(); } catch (e) { /* إذا منع المتصفح التشغيل، يقدر الزائر يضغط زر التشغيل */ } updatePlayButton(); }
+    enterBtn.addEventListener('click', () => {
+      welcome.classList.add('hide');
+      mainContent.classList.add('show');
+      playMusic(); // ضغط ENTER يعتبر تفاعل المستخدم ويسمح غالباً ببدء الموسيقى
+    });
+    playBtn.addEventListener('click', async () => { if (audio.paused) await playMusic(); else { audio.pause(); updatePlayButton(); } });
+    volume.addEventListener('input', () => audio.volume = Number(volume.value));
+    audio.addEventListener('loadedmetadata', () => duration.textContent = fmt(audio.duration));
+    audio.addEventListener('timeupdate', () => { currentTime.textContent = fmt(audio.currentTime); if (!seek.matches(':active') && audio.duration) seek.value = (audio.currentTime/audio.duration)*100; });
+    seek.addEventListener('input', () => { if (audio.duration) audio.currentTime = (Number(seek.value)/100)*audio.duration; });
+    audio.addEventListener('play', updatePlayButton); audio.addEventListener('pause', updatePlayButton);
+    audio.addEventListener('error', () => { document.querySelector('.track-artist').textContent = 'ضع ملف let-down.mp3 بجانب index.html'; });
+  </script>
+</body>
+</html>
